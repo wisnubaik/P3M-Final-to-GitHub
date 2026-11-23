@@ -1,0 +1,22 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore
+/.env* export-ignore
+/.env.example -export-ignore
+/.env.production.example -export-ignore
+*.sql export-ignore
+*.sqlite export-ignore
+*.sqlite-* export-ignore
+/database/mysql export-ignore
+/storage/app/private export-ignore
+/storage/framework/sessions export-ignore
+/storage/logs export-ignore
+/.tools export-ignore
