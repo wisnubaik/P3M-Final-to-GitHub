@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="icon" href="/pnm.ico" type="image/x-icon">
+
     @viteReactRefresh
     @vite('resources/js/app.tsx')
     <script src="/validasi-id.js" defer></script>
