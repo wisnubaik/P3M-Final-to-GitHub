@@ -1,4 +1,3 @@
-import UploadInventory from '@/components/admin/UploadInventory';
 import { CmsInput } from '@/components/admin/CmsInput';
 import { useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
@@ -40,7 +39,6 @@ export default function Reset({ resetPages, backups, initialScope, baseline, com
     }
 
     return <AdminLayout>
-        <UploadInventory />
         <div className="cms-heading"><div><div className="cms-overline">Pengelolaan situs</div><h1>Reset & pemulihan</h1><p>Kembalikan konten ke bawaan proyek atau pulihkan kondisi sebelum reset.</p></div><Link href="/admin/halaman" className="cms-button">Kembali ke halaman</Link></div>
         {completedBackup && <div className="cms-notice" role="status">Tindakan selesai. Cadangan sebelum tindakan sudah tersimpan pada baris yang ditandai di bawah. Muat ulang tab CMS lain sebelum melanjutkan pengeditan.</div>}
         <div className="cms-notice"><strong>Data yang tetap disimpan</strong><p>Data Internal P3M-PNM, Akun Saya, Kelola Akun, Activity Log, dan berkas unggahan tidak dihapus. Tindakan reset dan pemulihan dicatat pada Activity Log.</p></div>

@@ -4,16 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Support\AdminSessions;
 use App\Support\Audit;
-use App\Support\CmsContent;
 use App\Support\ManagedContent;
 use App\Support\PublishedAssets;
 use App\Support\StaticSvg;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -74,17 +71,18 @@ class UploadController extends Controller
         $id = (string) Str::uuid();
         $name = $id.'.'.$ext;
         $visibility = $request->input('visibility', 'private');
+        $originalName = $this->originalName($file);
         $directory = storage_path('app/private/uploads');
         if (! is_dir($directory)) {
             mkdir($directory, 0700, true);
         }
         try {
-            DB::transaction(function () use ($request, $path, $id, $name, $visibility, $directory) {
+            DB::transaction(function () use ($request, $path, $id, $name, $visibility, $directory, $originalName) {
                 DB::table('UploadAsset')->insert([
                     'id' => $id, 'name' => $name, 'size' => strlen(file_get_contents($path)), 'sha256' => hash_file('sha256', $path),
-                    'visibility' => $visibility, 'actorId' => $request->user()->id, 'createdAt' => now(),
+                    'visibility' => $visibility, 'actorId' => $request->user()->id, 'createdAt' => now(), 'originalName' => $originalName,
                 ]);
-                abort_if(DB::table('UploadAsset')->sum('size') > (int) config('uploads.quota_bytes', 1073741824), 409, 'Kuota upload habis.');
+                abort_if(DB::table('UploadAsset')->sum('size') > (int) config('uploads.quota_bytes', 2147483648), 409, 'Kuota upload habis. Buka Pustaka Berkas, pindahkan berkas yang tidak digunakan ke Sampah, lalu hapus permanen untuk mengembalikan ruang.');
                 if (! copy($path, $directory.DIRECTORY_SEPARATOR.$name)) {
                     throw new \RuntimeException('Berkas gagal disimpan.');
                 }
@@ -104,7 +102,7 @@ class UploadController extends Controller
     {
         $asset = DB::table('UploadAsset')->where('name', $name)->first();
         abort_unless($asset, 404);
-        $public = $asset->visibility === 'public' && $this->published('/uploads/'.$name);
+        $public = $asset->visibility === 'public' && $asset->trashedAt === null && $this->published('/uploads/'.$name);
         $admin = $request->user();
         $authenticated = $admin && ! $admin->mustChangePassword && AdminSessions::valid($request);
         abort_unless($public || $authenticated, 404);
@@ -121,54 +119,12 @@ class UploadController extends Controller
         ]);
     }
 
-    public function inventory(Request $request): JsonResponse
+    private function originalName(UploadedFile $file): ?string
     {
-        abort_unless($request->user()->role === 'SUPERADMIN', 403);
-        $request->validate(['page' => 'nullable|integer|min:1']);
-        $assets = DB::table('UploadAsset')->orderByDesc('createdAt')->orderBy('id')->paginate(20);
-        $used = [];
-        $uncertain = false;
-        $scan = function (string $text, string $kind) use (&$used, $assets): void {
-            $text = str_replace('\\/', '/', $text);
-            foreach ($assets->items() as $asset) {
-                if (str_contains($text, '/uploads/'.$asset->name)) {
-                    $used[$asset->id][$kind] = true;
-                }
-            }
-        };
-        foreach (array_unique([...array_values(CmsContent::TABLES), 'ProfileTableContent', 'ArchiveBlock', 'managed_pages', 'managed_page_revisions', 'site_navigation', 'cms_excel_imports']) as $table) {
-            if (! Schema::hasTable($table)) {
-                continue;
-            }
-            foreach (DB::table($table)->cursor() as $row) {
-                $scan(json_encode($row, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), 'content');
-            }
-        }
-        foreach (['cms_reset_backups' => 'snapshot', 'research_data_backups' => 'payload'] as $table => $column) {
-            if (! Schema::hasTable($table)) {
-                continue;
-            }
-            foreach (DB::table($table)->select($column)->cursor() as $row) {
-                try {
-                    $scan(Crypt::decryptString($row->$column), 'backup');
-                } catch (\Throwable $error) {
-                    $uncertain = true;
-                }
-            }
-        }
+        $name = basename(str_replace('\\', '/', $file->getClientOriginalName()));
+        $name = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $name) ?? '');
 
-        return response()->json([
-            'totalBytes' => (int) DB::table('UploadAsset')->sum('size'),
-            'quotaBytes' => (int) config('uploads.quota_bytes', 1073741824),
-            'total' => $assets->total(), 'page' => $assets->currentPage(), 'last' => $assets->lastPage(),
-            'uncertain' => $uncertain,
-            'files' => array_map(fn ($asset) => [
-                'id' => $asset->id, 'name' => $asset->name, 'size' => $asset->size,
-                'createdAt' => $asset->createdAt, 'visibility' => $asset->visibility,
-                'missing' => ! is_file(storage_path('app/private/uploads/'.$asset->name)),
-                'status' => isset($used[$asset->id]['content']) ? 'content' : (isset($used[$asset->id]['backup']) ? 'backup' : ($uncertain ? 'unknown' : 'candidate')),
-            ], $assets->items()),
-        ])->header('Cache-Control', 'private, no-store');
+        return $name === '' ? null : mb_substr($name, 0, 150);
     }
 
     private function published(string $url): bool

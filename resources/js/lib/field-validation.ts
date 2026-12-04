@@ -12,7 +12,7 @@ export function labelPolicy(label: string): FieldPolicy {
 }
 export function fieldRule(policy: FieldPolicy): Rule { return catalog.rules[policy] as Rule; }
 export function fieldError(policy: FieldPolicy, value: unknown, partial = false): string {
-    if (value === '' || value === null || value === undefined) return '';
+    if (value === '' || value === null || value === undefined || typeof value === 'boolean') return '';
     const rule = fieldRule(policy);
     if (typeof value !== 'string' && (typeof value !== 'number' || !Number.isFinite(value))) return rule.help;
     const text = String(value);

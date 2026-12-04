@@ -36,7 +36,7 @@ class PublicLinks
             return false;
         }
         if (str_starts_with($path, '/uploads/')) {
-            return DB::table('UploadAsset')->where('name', substr($path, 9))->exists();
+            return DB::table('UploadAsset')->where('name', substr($path, 9))->whereNull('trashedAt')->exists();
         }
         $file = realpath(public_path(ltrim($path, '/')));
 

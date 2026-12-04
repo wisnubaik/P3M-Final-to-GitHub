@@ -17,6 +17,7 @@ use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SiteMenuController;
 use App\Http\Controllers\SiteMetadataController;
 use App\Http\Controllers\UploadController;
+use App\Http\Controllers\UploadLibraryController;
 use App\Http\Middleware\GuardCmsGeneration;
 use App\Support\CmsContent;
 use App\Support\PublicLinks;
@@ -59,6 +60,7 @@ Route::middleware(['auth', 'admin.session', GuardCmsGeneration::class])->prefix(
     Route::get('/halaman', [ManagedPageController::class, 'index']);
     Route::get('/halaman/{id}', [ManagedPageController::class, 'edit']);
     Route::get('/reset-konten', [CmsResetController::class, 'index']);
+    Route::get('/pustaka-berkas', [UploadLibraryController::class, 'page']);
     Route::get('/menu', [SiteMenuController::class, 'edit']);
     Route::get('/log/export', [CmsController::class, 'exportLog'])->middleware('throttle:5,1');
     Route::get('/log', [CmsController::class, 'log']);
@@ -87,7 +89,10 @@ Route::middleware(['auth', 'admin.session', GuardCmsGeneration::class])->prefix(
     Route::get('/site-menu', [SiteMenuController::class, 'show']);
     Route::post('/site-menu/attach', [SiteMenuController::class, 'attach']);
     Route::put('/site-menu', [SiteMenuController::class, 'update']);
-    Route::get('/upload-inventory', [UploadController::class, 'inventory'])->middleware('throttle:10,1');
+    Route::get('/upload-library', [UploadLibraryController::class, 'index'])->middleware('throttle:30,1');
+    Route::post('/upload-library/trash', [UploadLibraryController::class, 'trash'])->middleware('throttle:30,1');
+    Route::post('/upload-library/restore', [UploadLibraryController::class, 'restore'])->middleware('throttle:30,1');
+    Route::post('/upload-library/purge', [UploadLibraryController::class, 'purge'])->middleware('throttle:20,1');
     Route::post('/upload', [UploadController::class, 'store']);
     Route::post('/reorder', [CmsController::class, 'reorder']);
     Route::get('/link-options', fn () => response()->json(PublicLinks::options()));

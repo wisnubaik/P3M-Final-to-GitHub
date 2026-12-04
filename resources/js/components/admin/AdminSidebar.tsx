@@ -16,6 +16,7 @@ const NAV: NavGroup[] = [
         { href: "/admin", label: "Ringkasan" },
         { href: "/admin/halaman", label: "Halaman" },
         { href: "/admin/menu", label: "Menu & navigasi" },
+        { href: "/admin/pustaka-berkas", label: "Pustaka Berkas" },
         { href: "/admin/reset-konten", label: "Reset & pemulihan" },
     ]},
     { group: "Data", items: [{ href: "/admin/arsip", label: "Data Internal P3M-PNM" }] },

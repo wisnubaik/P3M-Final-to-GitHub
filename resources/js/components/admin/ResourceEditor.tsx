@@ -356,6 +356,7 @@ function ResourceEditorInner({
         const errs: Record<string, string> = {};
         if (hasOrder && (!Number.isInteger(Number(data.order)) || Number(data.order) < 0 || Number(data.order) >= maximumOrder)) errs.order = `Urutan harus antara 1 dan ${maximumOrder}, sesuai jumlah data pada bagian ini.`;
         fields.forEach((f) => {
+            if (f.key === "order") return; // sudah diperiksa khusus di atas (1 sampai jumlah data)
             const policy = fieldPolicy(apiPath.split('/').pop() ?? '', f.key, f.type);
             const message = fieldError(policy, data[f.key]);
             if (message) { errs[f.key] = message; return; }
@@ -900,7 +901,14 @@ function ResourceEditorInner({
                         >
                             {editing.id ? "Edit item" : "Tambah item"}
                         </h3>
-                        {fields.some(f => ["file", "image", "gallery"].includes(f.type ?? "")) && <label className="block text-sm mt-4">Akses berkas unggahan <select value={uploadVisibility} onChange={e => setUploadVisibility(e.target.value as "public" | "private")}><option value="private">Internal (perlu login)</option><option value="public">Publik (saat konten dipublikasikan)</option></select></label>}
+                        {fields.some(f => ["file", "image", "gallery"].includes(f.type ?? "")) && <div className="mt-4 mb-1">
+                            <label htmlFor="upload-visibility" className="block text-[13px] font-medium text-[var(--color-graphite)] mb-1">Akses berkas unggahan</label>
+                            <select id="upload-visibility" value={uploadVisibility} onChange={e => setUploadVisibility(e.target.value as "public" | "private")} className="w-full border border-[var(--color-outline-gray)] px-3 py-2 text-sm bg-white focus:outline-none focus:border-[var(--color-absolute-zero)]">
+                                <option value="private">Internal (perlu login)</option>
+                                <option value="public">Publik (saat konten dipublikasikan)</option>
+                            </select>
+                            <p className="cms-help mt-1">Berlaku untuk berkas yang diunggah lewat formulir ini. Publik: dapat dibuka pengunjung setelah halaman yang memakainya diterbitkan.</p>
+                        </div>}
                         <div className="flex flex-col gap-3">
                             {fields.map((f, idx) => {
                                 const inputId = `field-${f.key}`;
@@ -1216,10 +1224,10 @@ function ResourceEditorInner({
                                                     err ? "border-[var(--color-rose-600)]" : "border-[var(--color-outline-gray)]"
                                                 }`}
                                             />
-                                            {f.key === "order" && <p className="mt-1 text-xs text-[var(--color-graphite)]">Data baru otomatis ditempatkan paling akhir. Pilih posisi lain untuk memindahkannya; urutan data lainnya akan menyesuaikan dalam kelompok yang sama.</p>}
+                                            {f.key === "order" && <p className="mt-1 text-xs text-[var(--color-graphite)]">{editing.id ? `Posisi saat ini ${displayOrder(editing.order)} dari ${maximumOrder}. Isi angka 1 sampai ${maximumOrder} hanya jika ingin memindahkan data ini; data lain bergeser otomatis.` : `Data baru otomatis berada di urutan terakhir (${maximumOrder}). Ubah hanya jika ingin menyisipkannya di posisi lain (1 sampai ${maximumOrder}); data lain bergeser otomatis.`} Urutan 1 tampil paling atas di situs.</p>}
                                             </>
                                         )}
-                                        {fieldPolicy(apiPath.split("/").pop() ?? "", f.key, f.type) !== 'text' && <p className="mt-1 text-xs text-[var(--color-graphite)]">{fieldRule(fieldPolicy(apiPath.split("/").pop() ?? "", f.key, f.type)).help}</p>}
+                                        {f.key !== "order" && fieldPolicy(apiPath.split("/").pop() ?? "", f.key, f.type) !== 'text' && <p className="mt-1 text-xs text-[var(--color-graphite)]">{fieldRule(fieldPolicy(apiPath.split("/").pop() ?? "", f.key, f.type)).help}</p>}
                                         {err && (
                                             <p id={`${inputId}-error`} className="text-[12px] text-[var(--color-rose-600)] mt-1">
                                                 {err}
