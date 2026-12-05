@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdminSession;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveManagedPage;
+use App\Http\Middleware\RunDuePrune;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
             ResolveManagedPage::class,
             HandleInertiaRequests::class,
+            RunDuePrune::class,
         ]);
         $middleware->alias(['admin.session' => EnsureAdminSession::class]);
     })

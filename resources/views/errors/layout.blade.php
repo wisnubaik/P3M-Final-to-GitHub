@@ -23,7 +23,6 @@
         .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
         a { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid var(--accent); cursor:pointer; text-decoration:none; }
         a.primary { background:var(--accent); color:var(--card); }
-        a.secondary { background:transparent; color:var(--ink); }
     </style>
 </head>
 <body>
@@ -35,7 +34,6 @@
     @isset($hint)<p>{{ $hint }}</p>@endisset
     <div class="actions">
         <a class="primary" href="/">Ke beranda</a>
-        <a class="secondary" href="/admin">Ke halaman admin</a>
     </div>
 </main>
 </body>

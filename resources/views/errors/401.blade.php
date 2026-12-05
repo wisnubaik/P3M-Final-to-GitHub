@@ -1,1 +1,1 @@
-@include('errors.layout', ['code' => 401, 'title' => 'Anda belum masuk', 'message' => 'Halaman ini hanya untuk pengguna yang sudah login, atau sesi Anda sudah berakhir.', 'hint' => 'Buka halaman login admin, masuk kembali, lalu ulangi langkah Anda.'])
+@include('errors.layout', ['code' => 401, 'title' => 'Akses tidak tersedia', 'message' => 'Anda tidak dapat membuka halaman ini, atau sesi Anda sudah berakhir.', 'hint' => 'Muat ulang halaman atau kembali ke beranda, lalu ulangi langkah Anda.'])
